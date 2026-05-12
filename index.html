@@ -1,0 +1,361 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>جدول المدام الغذائي</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #6a1b9a;
+  --primary-mid: #8e24aa;
+  --primary-light: #f3e5f5;
+  --gold: #f9a825;
+  --gold-light: #fff9c4;
+  --red: #c62828;
+  --red-light: #ffebee;
+  --green: #2e7d32;
+  --green-light: #e8f5e9;
+  --bg: #fdf6ff;
+  --card: #ffffff;
+  --text: #2d1b33;
+  --muted: #9575a8;
+  --border: #ede0f5;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Tajawal',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+.nav { position:sticky; top:0; z-index:50; background:white; border-bottom:2px solid var(--border); display:flex; overflow-x:auto; scrollbar-width:none; }
+.nav::-webkit-scrollbar { display:none; }
+.nav-btn { flex:1; min-width:75px; padding:13px 6px; border:none; background:none; font-family:'Tajawal',sans-serif; font-size:11px; font-weight:700; color:var(--muted); cursor:pointer; border-bottom:3px solid transparent; transition:all 0.2s; white-space:nowrap; }
+.nav-btn.active { color:var(--primary); border-bottom-color:var(--primary); }
+
+.page { display:none; padding:16px; }
+.page.active { display:block; }
+
+.banner { background:linear-gradient(135deg,var(--primary) 0%,var(--primary-mid) 100%); border-radius:20px; padding:22px 20px; color:white; margin-bottom:16px; box-shadow:0 8px 28px rgba(106,27,154,0.28); position:relative; overflow:hidden; }
+.banner::before { content:''; position:absolute; top:-30px; left:-30px; width:120px; height:120px; background:rgba(255,255,255,0.07); border-radius:50%; }
+.banner h1 { font-size:20px; font-weight:900; margin-bottom:3px; }
+.banner p { font-size:12px; opacity:0.85; }
+
+.schedule-bar { background:#37474f; border-radius:14px; padding:12px 14px; margin-bottom:16px; display:flex; flex-wrap:wrap; gap:8px; }
+.sch-item { font-size:11px; color:white; font-weight:600; display:flex; align-items:center; gap:5px; }
+.sch-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+
+.day-card { background:var(--card); border-radius:18px; margin-bottom:14px; overflow:hidden; box-shadow:0 2px 12px rgba(106,27,154,0.08); border:1.5px solid var(--border); }
+.day-header { background:linear-gradient(90deg,var(--primary),var(--primary-mid)); padding:12px 16px; color:white; font-size:15px; font-weight:800; }
+.meal-row { display:flex; border-bottom:1px solid var(--border); }
+.meal-row:last-child { border-bottom:none; }
+.meal-label { width:85px; flex-shrink:0; padding:12px 8px; font-size:11px; font-weight:800; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; text-align:center; }
+.meal-label .mi { font-size:18px; }
+.meal-label .mt { font-size:10px; opacity:0.7; }
+.meal-content { flex:1; padding:12px; font-size:13px; line-height:1.7; border-right:2px solid var(--border); }
+.meal-row.br .meal-label { background:#fff8e1; color:#f57f17; }
+.meal-row.lu .meal-label { background:var(--green-light); color:var(--green); }
+.meal-row.sn .meal-label { background:var(--gold-light); color:#e65100; }
+
+.stats-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:16px; }
+.stat-box { background:var(--card); border-radius:16px; padding:14px 10px; text-align:center; box-shadow:0 2px 10px rgba(0,0,0,0.06); border:1.5px solid transparent; }
+.stat-box.s1 { border-color:var(--red); }
+.stat-box.s2 { border-color:var(--primary); }
+.stat-box.s3 { border-color:var(--gold); }
+.stat-lbl { font-size:11px; color:var(--muted); margin-bottom:3px; }
+.stat-val { font-size:22px; font-weight:900; }
+.stat-box.s1 .stat-val { color:var(--red); }
+.stat-box.s2 .stat-val { color:var(--primary); }
+.stat-box.s3 .stat-val { color:var(--gold); }
+.stat-unit { font-size:11px; color:var(--muted); }
+
+.prog-card { background:var(--card); border-radius:18px; padding:18px; margin-bottom:16px; box-shadow:0 2px 10px rgba(0,0,0,0.06); }
+.prog-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.prog-title { font-size:14px; font-weight:800; }
+.prog-pct { font-size:18px; font-weight:900; color:var(--primary); }
+.prog-bg { background:var(--primary-light); border-radius:99px; height:13px; overflow:hidden; }
+.prog-fill { height:100%; border-radius:99px; background:linear-gradient(90deg,var(--primary),var(--primary-mid)); transition:width 0.6s ease; }
+.prog-lbls { display:flex; justify-content:space-between; margin-top:6px; font-size:11px; color:var(--muted); }
+
+.add-card { background:var(--card); border-radius:18px; padding:18px; margin-bottom:16px; box-shadow:0 2px 10px rgba(0,0,0,0.06); }
+.add-card h2 { font-size:15px; font-weight:800; margin-bottom:12px; }
+.inp-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+.inp-grp { display:flex; flex-direction:column; gap:4px; }
+.inp-grp label { font-size:11px; font-weight:700; color:var(--muted); }
+.inp-grp input { border:1.5px solid var(--border); border-radius:12px; padding:10px 12px; font-family:'Tajawal',sans-serif; font-size:15px; font-weight:700; color:var(--text); background:var(--bg); outline:none; transition:border-color 0.2s; }
+.inp-grp input:focus { border-color:var(--primary); }
+.btn-save { width:100%; background:linear-gradient(135deg,var(--primary),var(--primary-mid)); color:white; border:none; border-radius:14px; padding:14px; font-family:'Tajawal',sans-serif; font-size:15px; font-weight:800; cursor:pointer; box-shadow:0 4px 16px rgba(106,27,154,0.25); }
+.btn-save:active { transform:scale(0.98); }
+
+.hist-card { background:var(--card); border-radius:18px; padding:18px; box-shadow:0 2px 10px rgba(0,0,0,0.06); }
+.hist-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.hist-head h2 { font-size:15px; font-weight:800; }
+.btn-clr { font-size:11px; color:var(--red); background:var(--red-light); border:none; border-radius:8px; padding:5px 10px; font-family:'Tajawal',sans-serif; font-weight:600; cursor:pointer; }
+.entry { display:flex; align-items:center; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--border); animation:fi 0.3s ease; }
+.entry:last-child { border-bottom:none; }
+@keyframes fi { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
+.e-r { display:flex; align-items:center; gap:8px; }
+.wbadge { background:var(--primary-light); color:var(--primary); border-radius:8px; padding:3px 9px; font-size:11px; font-weight:700; }
+.e-date { font-size:11px; color:var(--muted); }
+.e-l { display:flex; align-items:center; gap:8px; }
+.e-w { font-size:19px; font-weight:900; }
+.e-kg { font-size:11px; color:var(--muted); }
+.ediff { font-size:11px; font-weight:700; padding:3px 7px; border-radius:7px; }
+.dd { background:var(--green-light); color:var(--green); }
+.du { background:var(--red-light); color:var(--red); }
+.ds { background:#f5f5f5; color:#757575; }
+.btn-del { background:none; border:none; color:#ccc; font-size:15px; cursor:pointer; padding:3px; }
+.empty { text-align:center; padding:28px 0; color:var(--muted); font-size:13px; }
+.empty span { font-size:34px; display:block; margin-bottom:8px; }
+
+.med-card { background:var(--card); border-radius:16px; overflow:hidden; margin-bottom:12px; box-shadow:0 2px 10px rgba(0,0,0,0.06); }
+.med-row { display:flex; align-items:stretch; border-bottom:1px solid var(--border); }
+.med-row:last-child { border-bottom:none; }
+.med-time { width:110px; flex-shrink:0; padding:12px; font-size:11px; font-weight:800; background:#e8eaf6; color:#283593; display:flex; align-items:center; justify-content:center; text-align:center; border-left:2px solid var(--border); }
+.med-info { flex:1; padding:12px; }
+.med-name { font-size:13px; font-weight:800; margin-bottom:2px; }
+.med-note { font-size:11px; color:var(--muted); }
+
+.nut-sec { background:var(--card); border-radius:18px; overflow:hidden; margin-bottom:14px; box-shadow:0 2px 10px rgba(0,0,0,0.06); }
+.nut-hd { padding:13px 16px; color:white; font-size:13px; font-weight:800; }
+.nut-table { width:100%; border-collapse:collapse; }
+.nut-table th { padding:9px 12px; font-size:11px; font-weight:800; text-align:right; color:white; }
+.nut-table td { padding:9px 12px; font-size:12px; border-bottom:1px solid var(--border); text-align:right; }
+.nut-table tr:last-child td { border-bottom:none; }
+.nut-table tr:nth-child(even) td { background:#fafafa; }
+.nut-table td:first-child { font-weight:800; }
+
+.tip-card { background:var(--card); border-radius:16px; overflow:hidden; margin-bottom:12px; box-shadow:0 2px 10px rgba(0,0,0,0.06); }
+.tip-row { display:flex; align-items:center; padding:12px 14px; border-bottom:1px solid var(--border); gap:12px; }
+.tip-row:last-child { border-bottom:none; }
+.tip-ico { font-size:20px; flex-shrink:0; }
+.tip-txt { font-size:13px; line-height:1.5; }
+.tip-txt strong { display:block; font-size:11px; color:var(--muted); margin-bottom:1px; }
+
+.toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px); background:var(--primary); color:white; padding:12px 24px; border-radius:14px; font-size:14px; font-weight:700; box-shadow:0 4px 20px rgba(106,27,154,0.3); transition:transform 0.3s ease; z-index:100; white-space:nowrap; }
+.toast.show { transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showPage('meals',this)">🍽️ الجدول</button>
+  <button class="nav-btn" onclick="showPage('weight',this)">⚖️ الوزن</button>
+  <button class="nav-btn" onclick="showPage('meds',this)">💊 الأدوية</button>
+  <button class="nav-btn" onclick="showPage('nutrition',this)">🧪 العناصر</button>
+  <button class="nav-btn" onclick="showPage('tips',this)">💡 نصائح</button>
+</nav>
+
+<!-- MEALS -->
+<div class="page active" id="page-meals">
+  <div class="banner">
+    <h1>🥗 الجدول الغذائي الأسبوعي</h1>
+    <p>فطور + غداء + سناك | هدف خسارة الوزن 🎯</p>
+  </div>
+  <div class="schedule-bar">
+    <div class="sch-item"><div class="sch-dot" style="background:#ff7043"></div>🕚 11 صباحاً: صحيان + حبة الغدة</div>
+    <div class="sch-item"><div class="sch-dot" style="background:#ffd54f"></div>🕛 12 ظهر: فطور</div>
+    <div class="sch-item"><div class="sch-dot" style="background:#81c784"></div>🕓 4 عصر: غداء</div>
+    <div class="sch-item"><div class="sch-dot" style="background:#ce93d8"></div>🕖 7 مساء: سناك</div>
+  </div>
+  <div id="mealCards"></div>
+</div>
+
+<!-- WEIGHT -->
+<div class="page" id="page-weight">
+  <div class="banner">
+    <h1>⚖️ متابعة الوزن</h1>
+    <p>من 72 كيلو إلى الهدف 52 كيلو 💪</p>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-box s1"><div class="stat-lbl">الوزن الحالي</div><div class="stat-val" id="curW">72</div><div class="stat-unit">كيلو</div></div>
+    <div class="stat-box s2"><div class="stat-lbl">الهدف</div><div class="stat-val">52</div><div class="stat-unit">كيلو</div></div>
+    <div class="stat-box s3"><div class="stat-lbl">المتبقي</div><div class="stat-val" id="remW">20</div><div class="stat-unit">كيلو</div></div>
+  </div>
+  <div class="prog-card">
+    <div class="prog-head"><div class="prog-title">🏃‍♀️ التقدم نحو الهدف</div><div class="prog-pct" id="progPct">0%</div></div>
+    <div class="prog-bg"><div class="prog-fill" id="progBar" style="width:0%"></div></div>
+    <div class="prog-lbls"><span>72 كيلو</span><span>52 كيلو 🎯</span></div>
+  </div>
+  <div class="add-card">
+    <h2>➕ أضيفي وزنك الأسبوعي</h2>
+    <div class="inp-row">
+      <div class="inp-grp"><label>الوزن (كيلو)</label><input type="number" id="wInp" placeholder="مثال: 71" step="0.1" min="30" max="200"></div>
+      <div class="inp-grp"><label>التاريخ</label><input type="date" id="dInp"></div>
+    </div>
+    <button class="btn-save" onclick="addW()">✅ حفظ الوزن</button>
+  </div>
+  <div class="hist-card">
+    <div class="hist-head"><h2>📋 سجل الوزن</h2><button class="btn-clr" onclick="clearW()">🗑️ مسح الكل</button></div>
+    <div id="histList"><div class="empty"><span>📊</span>سجّلي وزنك الأسبوعي وشوفي تقدمك!</div></div>
+  </div>
+</div>
+
+<!-- MEDS -->
+<div class="page" id="page-meds">
+  <div class="banner"><h1>💊 جدول الأدوية</h1><p>مواعيد يومية ثابتة للنتيجة الأفضل</p></div>
+  <div class="med-card">
+    <div class="med-row"><div class="med-time">🕚 11 صباحاً</div><div class="med-info"><div class="med-name">💊 حبة الغدة</div><div class="med-note">على معدة فارغة — انتظري ساعة كاملة قبل الفطور</div></div></div>
+    <div class="med-row"><div class="med-time">🕛 12 ظهر</div><div class="med-info"><div class="med-name">🌞 فيتامين د</div><div class="med-note">يؤخذ مع الفطور — يذوب في الدهون</div></div></div>
+    <div class="med-row"><div class="med-time">🕐 1 ظهر</div><div class="med-info"><div class="med-name">🔵 B12 + زنك</div><div class="med-note">بعد الفطور بساعة — يمتصان أفضل بعد الأكل</div></div></div>
+    <div class="med-row"><div class="med-time">🕑 2 ظهر</div><div class="med-info"><div class="med-name">🔴 حديد</div><div class="med-note">بعد الفطور بساعتين — لا تاخذيه مع كالسيوم أو قهوة</div></div></div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-row"><div class="tip-ico">⚠️</div><div class="tip-txt"><strong>تنبيه مهم</strong>لا تشربين قهوة قبل الحديد أو بعده بساعة على الأقل</div></div>
+    <div class="tip-row"><div class="tip-ico">💧</div><div class="tip-txt"><strong>الماء مهم</strong>اشربي كوب ماء مع كل دواء لامتصاص أفضل</div></div>
+  </div>
+</div>
+
+<!-- NUTRITION -->
+<div class="page" id="page-nutrition">
+  <div class="banner"><h1>🧪 العناصر الغذائية</h1><p>ما يفقده الجسم ويحتاج تجديد مستمر</p></div>
+  <div class="nut-sec">
+    <div class="nut-hd" style="background:#1565c0">💧 الفيتامينات الذائبة في الماء</div>
+    <table class="nut-table">
+      <tr style="background:#1565c0"><th>الفيتامين</th><th>كيف يُفقد</th><th>أهميته</th></tr>
+      <tr><td>C</td><td>بول</td><td>مناعة وكولاجين</td></tr>
+      <tr><td>B1</td><td>بول + عرق</td><td>استقلاب الطاقة</td></tr>
+      <tr><td>B2</td><td>بول</td><td>أيض الطاقة والنمو</td></tr>
+      <tr><td>B3</td><td>بول</td><td>الجهاز العصبي والجلد</td></tr>
+      <tr><td>B5</td><td>بول</td><td>تصنيع الهرمونات</td></tr>
+      <tr><td>B6</td><td>بول + عرق</td><td>تصنيع البروتين</td></tr>
+      <tr><td>B7 بيوتين</td><td>بول</td><td>الشعر والأظافر</td></tr>
+      <tr><td>B9 فولات</td><td>بول</td><td>تكوين الحمض النووي</td></tr>
+      <tr><td>B12</td><td>بول (يُخزَّن بالكبد)</td><td>الجهاز العصبي وكرات الدم</td></tr>
+    </table>
+  </div>
+  <div class="nut-sec">
+    <div class="nut-hd" style="background:#2e7d32">🧂 المعادن التي تُفقد بالعرق والبول</div>
+    <table class="nut-table">
+      <tr style="background:#2e7d32"><th>المعدن</th><th>طريقة الفقد</th><th>أهميته</th></tr>
+      <tr><td>الصوديوم</td><td>عرق + بول</td><td>توازن السوائل وضغط الدم</td></tr>
+      <tr><td>البوتاسيوم</td><td>عرق + بول</td><td>القلب والعضلات</td></tr>
+      <tr><td>المغنيسيوم</td><td>عرق + بول</td><td>أكثر من 300 تفاعل خلوي</td></tr>
+      <tr><td>الكلور</td><td>عرق + بول</td><td>توازن الأحماض</td></tr>
+      <tr><td>الزنك</td><td>عرق</td><td>مناعة والتئام الجروح</td></tr>
+      <tr><td>الحديد</td><td>عرق (كميات صغيرة)</td><td>نقل الأكسجين</td></tr>
+      <tr><td>الكالسيوم</td><td>بول + عرق</td><td>العظام والعضلات</td></tr>
+      <tr><td>الفسفور</td><td>بول</td><td>الطاقة وبناء العظام</td></tr>
+    </table>
+  </div>
+  <div class="nut-sec">
+    <div class="nut-hd" style="background:#e65100">✅ الأهم عند التعرق الشديد</div>
+    <table class="nut-table">
+      <tr><td>🧂 الصوديوم والبوتاسيوم</td><td>لتوازن الجسم والقلب</td></tr>
+      <tr><td>💪 المغنيسيوم</td><td>للعضلات والجهاز العصبي</td></tr>
+      <tr><td>🍊 فيتامين C وB</td><td>لدعم المناعة والطاقة</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- TIPS -->
+<div class="page" id="page-tips">
+  <div class="banner"><h1>💡 نصائح مهمة</h1><p>اتبعيها للحصول على أفضل نتيجة</p></div>
+  <div class="tip-card">
+    <div class="tip-row"><div class="tip-ico">💧</div><div class="tip-txt"><strong>الماء</strong>8-10 أكواب يومياً — كوب قبل كل وجبة</div></div>
+    <div class="tip-row"><div class="tip-ico">🕛</div><div class="tip-txt"><strong>الفطور</strong>الساعة 12 ظهر — بعد ساعة من حبة الغدة</div></div>
+    <div class="tip-row"><div class="tip-ico">🕓</div><div class="tip-txt"><strong>الغداء</strong>الساعة 4 عصر</div></div>
+    <div class="tip-row"><div class="tip-ico">🕖</div><div class="tip-txt"><strong>السناك</strong>الساعة 7 مساء — تحت 150 سعرة</div></div>
+    <div class="tip-row"><div class="tip-ico">🍚</div><div class="tip-txt"><strong>الرز والمكرونة</strong>كميات معتدلة — ربع طبق أو أقل</div></div>
+    <div class="tip-row"><div class="tip-ico">🍔</div><div class="tip-txt"><strong>البرجر والشاورما</strong>بدون صوص سكري أو مايونيز</div></div>
+    <div class="tip-row"><div class="tip-ico">☕</div><div class="tip-txt"><strong>القهوة والحديد</strong>لا تشربين قهوة قبل الحديد أو بعده بساعة</div></div>
+    <div class="tip-row"><div class="tip-ico">🚫</div><div class="tip-txt"><strong>تجنبي</strong>السكريات، الغازيات، القلي، الوجبات السريعة</div></div>
+    <div class="tip-row"><div class="tip-ico">🏃‍♀️</div><div class="tip-txt"><strong>الرياضة</strong>30 دقيقة مشي يومياً على الأقل</div></div>
+    <div class="tip-row"><div class="tip-ico">⚖️</div><div class="tip-txt"><strong>الوزن</strong>وزّني نفسك كل أسبوع بنفس الوقت وسجليه</div></div>
+  </div>
+  <div style="background:linear-gradient(135deg,var(--primary),var(--primary-mid));border-radius:18px;padding:20px;color:white;text-align:center;margin-top:4px;">
+    <div style="font-size:32px;margin-bottom:8px">🎯</div>
+    <div style="font-size:18px;font-weight:900;margin-bottom:4px">الهدف: 52 كيلو</div>
+    <div style="font-size:13px;opacity:0.85">ابدأي من 72 كيلو — 20 كيلو المشوار 💪</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+const meals = [
+  { day:'الأحد', br:'لبنه + زيت زيتون\nخبز أسمر\nشاي', lu:'🍗 دجاج مشوي\nرز أبيض (معتدل)\nسلطة خضراء', sn:'☕ قهوة عربية\nتمر (2 حبة)' },
+  { day:'الاثنين', br:'بيض مخفوق\nخبز أسمر\nشاي', lu:'🌯 شاورما دجاج\nخبز + خضار + صوص خفيف', sn:'☕ قهوة عربية\nبسكوت دايت (2 قطعة)' },
+  { day:'الثلاثاء', br:'جبن كوفت\nخبز أسمر\nقهوة سوداء', lu:'🍝 مكرونة بصوص دجاج (معتدل)\nسلطة خضراء', sn:'☕ قهوة عربية\nتمر (2 حبة)' },
+  { day:'الأربعاء', br:'لبنه + زيت زيتون\nخبز أسمر\nشاي', lu:'🍗 دجاج مشوي\nخضار مشوي\nخبز أسمر', sn:'☕ قهوة عربية\nتفاحة صغيرة' },
+  { day:'الخميس', br:'بيض مخفوق بالطماطم\nخبز أسمر\nقهوة سوداء', lu:'🍗 بتر شيكن\nسلطة خضراء\nخبز أسمر', sn:'☕ قهوة عربية\nبسكوت دايت (2 قطعة)' },
+  { day:'الجمعة', br:'جبن كوفت\nخبز أسمر\nشاي', lu:'🌯 فاهيتا دجاج\nخبز + فلفل ملون + بصل\nسلطة', sn:'قهوة سوداء\nبرتقالة صغيرة' },
+  { day:'السبت', br:'لبنه + زيت زيتون\nخبز أسمر\nقهوة سوداء', lu:'🍔 برجر دجاج (بدون صوص سكري)\nسلطة خضراء', sn:'☕ قهوة عربية\nتمر (2 حبة)' },
+];
+
+document.getElementById('mealCards').innerHTML = meals.map(m => `
+  <div class="day-card">
+    <div class="day-header">📅 ${m.day}</div>
+    <div class="meal-row br">
+      <div class="meal-label"><span class="mi">🍳</span><span>فطور</span><span class="mt">12 ظهر</span></div>
+      <div class="meal-content">${m.br.replace(/\n/g,'<br>')}</div>
+    </div>
+    <div class="meal-row lu">
+      <div class="meal-label"><span class="mi">🍽️</span><span>غداء</span><span class="mt">4 عصر</span></div>
+      <div class="meal-content">${m.lu.replace(/\n/g,'<br>')}</div>
+    </div>
+    <div class="meal-row sn">
+      <div class="meal-label"><span class="mi">☕</span><span>سناك</span><span class="mt">7 مساء</span></div>
+      <div class="meal-content">${m.sn.replace(/\n/g,'<br>')}</div>
+    </div>
+  </div>`).join('');
+
+const START=72, GOAL=52, TOTAL=20;
+let entries = JSON.parse(localStorage.getItem('madamWeight')||'[]');
+function save(){localStorage.setItem('madamWeight',JSON.stringify(entries));}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+
+function updateStats(){
+  const l=entries.length>0?entries[entries.length-1].weight:START;
+  const rem=Math.max(0,l-GOAL);
+  const lost=Math.max(0,START-l);
+  const pct=Math.min(100,Math.round((lost/TOTAL)*100));
+  document.getElementById('curW').textContent=l;
+  document.getElementById('remW').textContent=rem.toFixed(1);
+  document.getElementById('progPct').textContent=pct+'%';
+  document.getElementById('progBar').style.width=pct+'%';
+}
+
+function renderHist(){
+  const list=document.getElementById('histList');
+  if(!entries.length){list.innerHTML='<div class="empty"><span>📊</span>سجّلي وزنك الأسبوعي وشوفي تقدمك!</div>';return;}
+  list.innerHTML=entries.slice().reverse().map((e,ri)=>{
+    const i=entries.length-1-ri;
+    const prev=i>0?entries[i-1].weight:START;
+    const diff=e.weight-prev;
+    const dc=i===0?'<span class="ediff ds">البداية</span>':diff<0?`<span class="ediff dd">▼ ${Math.abs(diff).toFixed(1)}</span>`:diff>0?`<span class="ediff du">▲ ${diff.toFixed(1)}</span>`:'<span class="ediff ds">ثابت</span>';
+    return `<div class="entry"><div class="e-r"><span class="wbadge">أسبوع ${i+1}</span><span class="e-date">${e.date}</span></div><div class="e-l">${dc}<span class="e-w">${e.weight}</span><span class="e-kg">كيلو</span><button class="btn-del" onclick="delE(${i})">✕</button></div></div>`;
+  }).join('');
+}
+
+function addW(){
+  const w=parseFloat(document.getElementById('wInp').value);
+  const d=document.getElementById('dInp').value;
+  if(!w||w<30||w>200){toast('⚠️ أدخلي وزن صحيح');return;}
+  if(!d){toast('⚠️ اختاري التاريخ');return;}
+  const ds=new Date(d).toLocaleDateString('ar-SA',{day:'numeric',month:'long',year:'numeric'});
+  entries.push({weight:w,date:ds});
+  save();updateStats();renderHist();
+  document.getElementById('wInp').value='';
+  document.getElementById('dInp').value='';
+  toast(w<=GOAL?'🎉 مبروك وصلتِ للهدف!':'✅ تم حفظ الوزن');
+}
+
+function delE(i){entries.splice(i,1);save();updateStats();renderHist();toast('🗑️ تم الحذف');}
+
+function clearW(){
+  if(!entries.length)return;
+  if(confirm('تبين تمسحين كل السجل؟')){entries=[];save();updateStats();renderHist();toast('🗑️ تم مسح السجل');}
+}
+
+document.getElementById('dInp').valueAsDate=new Date();
+updateStats();
+renderHist();
+</script>
+</body>
+</html>
